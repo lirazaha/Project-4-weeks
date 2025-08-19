@@ -1,0 +1,192 @@
+Title,Body,Labels,Milestone
+[Week 1] Scaffold repo & dev environment,"**Description**
+Initialize repository with Python (FastAPI) and/or Express+TypeScript. Add linting, formatting, and pre-commit hooks. Create docker-compose with Postgres (and Adminer/pgAdmin).
+
+**Acceptance Criteria**
+- [ ] `.editorconfig`, `.gitignore`, pre-commit with black/ruff (or eslint/prettier) configured
+- [ ] `docker-compose.yml` runs Postgres + Adminer/pgAdmin
+- [ ] Health endpoint `/healthz` and `/version` return 200 and version from env
+- [ ] CI job runs lint & type checks successfully","backend,setup,good-first-issue",Week 1
+[Week 1] Design initial database schema,"**Description**
+Model core entities (users, properties, listings, favorites, ingest_runs, events). Define PK/FK, uniqueness, check constraints, indexes (btree, partial, and JSONB GIN if applicable).
+
+**Acceptance Criteria**
+- [ ] ERD diagram committed under `/docs/` (png/md)
+- [ ] Alembic/Prisma/TypeORM migration creates all tables & constraints
+- [ ] At least one partial index and one JSONB GIN index (if JSONB used)
+- [ ] Seed script creates 100–500 realistic rows","database,sql,design",Week 1
+[Week 1] Implement repository/data-access layer,"**Description**
+Add repositories for Users, Properties, Listings with typed DTOs/schemas and async DB sessions.
+
+**Acceptance Criteria**
+- [ ] Create, read, update (partial), and soft delete methods
+- [ ] Transaction example that creates property + initial listing atomically
+- [ ] Unit tests for repository methods using a test DB","backend,database,testing",Week 1
+[Week 1] Build CRUD endpoints with validation & errors,"**Description**
+Add routes for `POST /properties`, `GET /properties/:id`, `GET /properties` with filters and pagination. Centralize error handling and validation (Pydantic/Zod).
+
+**Acceptance Criteria**
+- [ ] Offset **and** keyset pagination supported and documented
+- [ ] 400/404/409 errors returned with a standard error shape
+- [ ] API tests pass for happy paths and validation failures","backend,api,validation",Week 1
+[Week 1] Authentication and authorization (JWT + roles),"**Description**
+Password hashing, login, short-lived access token + optional refresh. Role-based authorization (`user`, `admin`) guard middleware/dependency.
+
+**Acceptance Criteria**
+- [ ] `/auth/login`, `/auth/refresh`, `/me` implemented and tested
+- [ ] Protected routes require JWT; admin-only route enforced
+- [ ] Security headers and CORS policy configured","security,backend,auth",Week 1
+[Week 1] Testing & CI baseline,"**Description**
+Adopt a test pyramid (unit/integration/API). Configure GitHub Actions to run tests against Postgres service.
+
+**Acceptance Criteria**
+- [ ] Unit, integration, and API test suites in `tests/`
+- [ ] Coverage gate ≥ 80%
+- [ ] CI badge shows passing on default branch","testing,ci/cd",Week 1
+[Week 1] Observability starter (structured logs & correlation IDs),"**Description**
+Add structured logging (pino/structlog) with request-scoped correlation IDs and basic latency logs.
+
+**Acceptance Criteria**
+- [ ] Request ID generated and included in logs for API & worker
+- [ ] Error taxonomy documented and mapped to HTTP codes
+- [ ] Before/after latency snapshot for one optimized endpoint","observability,logging,performance",Week 1
+[Week 2] Background worker and job model,"**Description**
+Split worker from API. Implement enqueue/dequeue with retries, exponential backoff + jitter, DLQ visibility.
+
+**Acceptance Criteria**
+- [ ] Job table tracks status/attempts/last_error
+- [ ] Admin-only enqueue route and `/jobs` visibility API
+- [ ] DLQ exists and a failing job reaches DLQ after N retries","backend,queues,reliability",Week 2
+[Week 2] Redis caching & rate limiting,"**Description**
+Add read-through caching for hot endpoints and a Redis-backed rate limiter (per IP & per user).
+
+**Acceptance Criteria**
+- [ ] Cache key normalization + TTL policy documented
+- [ ] Rate limiter returns 429 with `Retry-After`
+- [ ] Load test shows p95 latency improvement and cache hit ratio","backend,performance,redis",Week 2
+[Week 2] Message broker integration (RabbitMQ or Kafka),"**Description**
+Publish ingest events from API; consume in worker to persist raw payloads. Configure QoS/partitions, retries, and DLQ.
+
+**Acceptance Criteria**
+- [ ] Sequence diagram committed (`/docs/architecture.md`)
+- [ ] Exactly-once-ish behavior via idempotent writes/dedup keys
+- [ ] Crash test proves no message loss; duplicates avoided","queues,streaming,architecture",Week 2
+[Week 2] Airflow DAG: external → raw → Postgres,"**Description**
+Daily pipeline that extracts from an external API, lands Parquet/CSV, and loads into `raw_*` tables with retries & SLAs.
+
+**Acceptance Criteria**
+- [ ] Airflow running in Docker with connections configured
+- [ ] `@daily` DAG with retries/backoff and email/log notifications (stub ok)
+- [ ] Data quality checks fail the DAG on threshold breach","data-engineering,airflow,etl",Week 2
+[Week 2] dbt models: staging → dims & facts,"**Description**
+Create dbt project with sources, staging models, dimensions, and facts. Add tests and docs.
+
+**Acceptance Criteria**
+- [ ] `stg_*` models standardize types/names
+- [ ] `dim_property`, `fact_listings_daily` built incrementally
+- [ ] dbt tests (unique, not_null, relationships) pass; docs generated","data-engineering,dbt,analytics",Week 2
+[Week 2] Near-real-time enrichment consumer,"**Description**
+Stream processor that enriches events (city/zip metadata), deduplicates within a time window, and persists to `events_enriched`.
+
+**Acceptance Criteria**
+- [ ] Dedup window implemented (e.g., Redis SET TTL or DB upsert)
+- [ ] Lag and processed/sec metrics exported
+- [ ] Dashboard query for last 1h events by city","streaming,data-engineering,reliability",Week 2
+[Week 2] Load testing & SLO draft,"**Description**
+Create k6/Locust scenarios for read/write/queue flows. Propose SLOs and capture baseline metrics.
+
+**Acceptance Criteria**
+- [ ] k6 results committed (p50/p95/p99, RPS, error rate)
+- [ ] Proposed SLOs: API latency & availability, ETL success, stream lag
+- [ ] /metrics exposes cache hit, queue depth, and job failures","performance,slo,observability",Week 2
+"[Week 3] CI/CD: build, scan, and deploy to dev","**Description**
+End-to-end pipeline: lint/type/test, build Docker images, scan dependencies, deploy to a dev environment.
+
+**Acceptance Criteria**
+- [ ] GitHub Actions pipeline with all stages
+- [ ] Images tagged with git SHA and stored (GHCR/Docker Hub)
+- [ ] Dev instance reachable; health/ready checks gate rollout","ci/cd,security,deployment",Week 3
+[Week 3] Centralized authorization with scopes,"**Description**
+Guard routes with a single `authorize(scopes=[...])`. Add permission matrix and tests.
+
+**Acceptance Criteria**
+- [ ] Scope claims present in JWT and enforced
+- [ ] Permission regression tests cover all routes × roles
+- [ ] Unknown fields rejected; uniform 422 errors","security,auth,testing",Week 3
+[Week 3] Container hardening & graceful shutdown,"**Description**
+Minimize images, run as non-root, set resource limits, and ensure graceful shutdown of API/worker.
+
+**Acceptance Criteria**
+- [ ] Dockerfiles slimmed; non-root user; read-only FS where possible
+- [ ] Graceful shutdown drains requests and completes in-flight jobs
+- [ ] Circuit breakers/timeouts configured for external calls","security,devops,reliability",Week 3
+[Week 3] Warehouse SCD & first dashboard,"**Description**
+Introduce SCD-2 for a dimension, partition large facts, and publish a BI dashboard.
+
+**Acceptance Criteria**
+- [ ] SCD-2 implemented with `valid_from/valid_to/is_current`
+- [ ] Fact partitioned/indexed appropriately
+- [ ] Superset/Metabase dashboard with 3–5 charts + freshness tile","data-engineering,dbt,bi",Week 3
+[Week 3] Streaming reliability: ordering & DLQ replayer,"**Description**
+Guarantee per-entity ordering and build a DLQ replay tool with dry-run mode.
+
+**Acceptance Criteria**
+- [ ] Partitioning/routing enforces ordering per entity
+- [ ] DLQ replayer restores messages without duplication
+- [ ] Metrics: lag, processed/sec, DLQ count exported","streaming,reliability,tools",Week 3
+[Week 3] Observability 2.0: tracing & dashboards,"**Description**
+Add OpenTelemetry tracing (optional) and build dashboards for API, workers, and pipelines.
+
+**Acceptance Criteria**
+- [ ] Trace correlation across API → worker → DB (if enabled)
+- [ ] Dashboards saved with latency/error/lag/freshness
+- [ ] Alert rules documented with thresholds and playbook","observability,otel,dashboards",Week 3
+[Week 3] Performance lab & tuning,"**Description**
+Benchmark mixed workloads; tune DB indexes, pool sizes, cache TTLs; document gains.
+
+**Acceptance Criteria**
+- [ ] Before/after k6 results show concrete improvements
+- [ ] `EXPLAIN ANALYZE` for top queries with index/tuning notes
+- [ ] `/docs/perf-week3.md` committed","performance,sql,documentation",Week 3
+[Week 4] Capstone: one-command boot & e2e,"**Description**
+Tie services together with `make up` (or npm scripts). Add e2e test: extract→queue→consume→warehouse→API→dashboard.
+
+**Acceptance Criteria**
+- [ ] Single command brings up DB/Redis/broker/API/worker/Airflow/dbt
+- [ ] Demo data + dashboard import succeed
+- [ ] E2E test passes locally and in CI","capstone,devx,testing",Week 4
+[Week 4] Backups & disaster recovery,"**Description**
+Automate DB backups with retention and test a full restore + replay.
+
+**Acceptance Criteria**
+- [ ] Scheduled backup job and documented restore steps
+- [ ] Timed RPO/RTO recorded; restore validated on fresh DB
+- [ ] Airflow backfill + DLQ replay achieve consistent state","reliability,dr,database",Week 4
+[Week 4] Security & privacy hardening,"**Description**
+Finalize PII mapping, masking, and a right-to-erasure flow; rotate keys and scan dependencies.
+
+**Acceptance Criteria**
+- [ ] PII map documented; masked in logs and BI
+- [ ] Erasure request removes data from facts/dims and is tested
+- [ ] Secrets rotated; SBOM/audit jobs pass","security,privacy,compliance",Week 4
+[Week 4] Observability & SLOs finalization,"**Description**
+Complete dashboards and alerts for API, workers, pipelines, and freshness. Add a synthetic heartbeat.
+
+**Acceptance Criteria**
+- [ ] Dashboards include latency, errors, lag, freshness, job failures
+- [ ] Alerts created for p95 burn, error rate, freshness breach, DLQ growth
+- [ ] Heartbeat job validates end-to-end health","observability,slo,alerts",Week 4
+[Week 4] Performance & cost optimization,"**Description**
+Run final k6 suite; cut payload size, enable compression, fine-tune TTLs and pool sizes, and document cost rationale.
+
+**Acceptance Criteria**
+- [ ] p95 meets SLO at target RPS with <1% errors
+- [ ] Before/after perf tables and cost notes in `/docs/perf-week4.md`
+- [ ] Tagged release v1.0.0","performance,costs,release",Week 4
+"[Week 4] Docs, demo & portfolio packaging","**Description**
+Polish README, add architecture diagrams, troubleshooting, and a short demo script (+optional recording). Publish interview notes and postmortem example.
+
+**Acceptance Criteria**
+- [ ] README has TL;DR, quickstart, screenshots, and demo steps
+- [ ] `/docs/interview-notes.md` and a sample postmortem committed
+- [ ] Issue templates and contribution guide added","documentation,developer-relations,capstone",Week 4
